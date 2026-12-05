@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta.title }} · {{ meta.period_label }}</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4; --surface-1: #ffffff; --surface-2: #f1f1ee; --border: #e3e3df;
+  --text-primary: #191919; --text-secondary: #666666; --text-tertiary: #8a8a8a;
+  --series-1: #257de0; --series-2: #f47230; --grid: #ececec;
+  --good-ink: #006c10; --bad-ink: #c22f30; --warn-ink: #8a5a00;
+  --good-bg: #e6f4e8; --bad-bg: #fbe9e9; --warn-bg: #fff4dc;
+  --accent: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121212; --surface-1: #191919; --surface-2: #222222; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7a7a7a;
+    --series-1: #338ced; --series-2: #e76624; --grid: #2a2a2a;
+    --good-ink: #4fd065; --bad-ink: #f07a7b; --warn-ink: #f5c04a;
+    --good-bg: #13301a; --bad-bg: #3a1a1a; --warn-bg: #3a2f12;
+    --accent: #338ced;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212; --surface-1: #191919; --surface-2: #222222; --border: #333333;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7a7a7a;
+  --series-1: #338ced; --series-2: #e76624; --grid: #2a2a2a;
+  --good-ink: #4fd065; --bad-ink: #f07a7b; --warn-ink: #f5c04a;
+  --good-bg: #13301a; --bad-bg: #3a1a1a; --warn-bg: #3a2f12;
+  --accent: #338ced;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; }
+header.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end; margin-bottom: 24px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.02em; }
+.sub { color: var(--text-secondary); font-size: 14px; }
+.meta-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--text-secondary); }
+section { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+h2 { font-size: 17px; margin: 0 0 14px; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-1); }
+.kpi .label { font-size: 12px; color: var(--text-secondary); }
+.kpi .value { font-size: 22px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.kpi .prev { font-size: 12px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.kpi.na .value { color: var(--text-tertiary); font-size: 16px; }
+.delta { display: inline-block; font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.delta.good { color: var(--good-ink); background: var(--good-bg); }
+.delta.bad { color: var(--bad-ink); background: var(--bad-bg); }
+.delta.neutral { color: var(--text-secondary); background: var(--surface-2); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 600; background: var(--surface-2); position: sticky; top: 0; }
+th:first-child, td:first-child { text-align: left; }
+td.text { text-align: left; white-space: normal; min-width: 220px; }
+tr.total td { font-weight: 650; background: var(--surface-2); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; }
+.tag.high { color: var(--bad-ink); background: var(--bad-bg); }
+.tag.medium { color: var(--warn-ink); background: var(--warn-bg); }
+.tag.seg-good { color: var(--good-ink); background: var(--good-bg); }
+.tag.seg-bad { color: var(--bad-ink); background: var(--bad-bg); }
+.tag.seg-mid { color: var(--text-secondary); background: var(--surface-2); }
+.note { font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; }
+.callout { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--text-secondary); margin-top: 12px; }
+.narrative { font-size: 15px; }
+.narrative h2, .narrative h3 { margin-top: 18px; }
+.narrative ul { padding-left: 20px; }
+.narrative li { margin: 4px 0; }
+.empty { color: var(--text-tertiary); font-size: 13px; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+tr.muted-row td { color: var(--text-tertiary); }
+.tag.ok { color: var(--good-ink); background: var(--good-bg); }
+.tag.near { color: var(--warn-ink); background: var(--warn-bg); }
+.tag.miss { color: var(--bad-ink); background: var(--bad-bg); }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .cols2 { grid-template-columns: 1fr; } }
+ul.plain { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+footer { color: var(--text-tertiary); font-size: 12px; text-align: center; margin-top: 24px; }
+.theme-btn { background: var(--surface-1); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+@media print {
+  body { background: #fff; color: #000; font-size: 12px; }
+  .wrap { max-width: none; padding: 0; }
+  section { break-inside: avoid; border-color: #ccc; }
+  .theme-btn, details summary { display: none; }
+  details { display: block; } details > * { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>{{ meta.title }}</h1>
+    <div class="sub">
+      {% if meta.period %}{{ meta.period.label }} ({{ meta.period.start }} ~ {{ meta.period.end }}){% if meta.previous_period %} · 비교: {{ meta.previous_period.label }}{% endif %}{% else %}전체 기간{% endif %}
+    </div>
+  </div>
+  <div class="meta-chips">
+    <span class="chip">데이터셋 {{ meta.dataset_id }}</span>
+    <span class="chip">데이터 {{ meta.data_range[0] }} ~ {{ meta.data_range[1] }}</span>
+    <span class="chip">생성 {{ meta.generated_at }}</span>
+    <button class="theme-btn" id="themeBtn" type="button">테마 전환</button>
+  </div>
+</header>
+
+{% if notes %}<div class="callout" style="margin:0 0 16px">{% for n in notes %}<div>{{ n }}</div>{% endfor %}</div>{% endif %}
+
+<section>
+  <h2>핵심 지표 요약</h2>
+  <div class="kpis">
+  {% for k in kpis %}
+    <div class="kpi{% if k.unavailable %} na{% endif %}">
+      <div class="label">{{ k.label }}</div>
+      {% if k.unavailable %}
+        <div class="value">N/A</div><div class="prev">{{ k.unavailable }}</div>
+      {% else %}
+        <div class="value">{{ fv(k.current, k.format) }}</div>
+        <div class="prev">
+          {% if k.note %}<div>{{ k.note }}</div>{% endif %}
+          {% if k.change_pct is number %}<span class="delta {{ tone(k.change_pct, k.higher_is_better) }}">{{ arrow(k.change_pct) }} {{ fc(k.change_pct) }}</span>{% endif %}
+          {% if k.previous is not none %} 직전 {{ fv(k.previous, k.format) }}{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+</section>
+
+{% set tg = targets if targets is defined and targets else {} %}
+{% if tg.set %}
+<section>
+  <h2>목표 대비 달성률 <span class="sub">({{ meta.period_label }}{% if tg.basis %} · {{ tg.basis }}{% endif %} · 목표: {{ tg.scope }})</span></h2>
+  <div class="table-wrap"><table>
+    <tr><th>대상</th><th>지표</th><th>목표</th><th>실제</th><th>달성률</th><th>판정</th></tr>
+    {% for r in tg.rows %}
+    {% set k = 'pct' if r.metric == 'roas' else 'money2' %}
+    <tr><td style="text-align:left">{{ r.name }}</td><td>{{ r.metric_label }}</td><td>{{ fv(r.target, k) }}</td><td>{{ fv(r.actual, k) }}</td>
+      <td>{{ fv(r.achievement_pct, 'pct') }}</td>
+      <td><span class="tag {{ {'달성':'ok','근접':'near','미달':'miss'}.get(r.status, 'seg-mid') }}">{{ r.status }}</span></td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">달성률: ROAS는 실제 ÷ 목표, CPA는 목표 ÷ 실제 (100% 이상이 달성, 90~100% 근접).</p>
+</section>
+{% endif %}
+
+{% if trend|length > 1 %}
+<section>
+  <h2>기간별 추이 ({{ '월' if meta.freq == 'month' else '주' }} 단위)</h2>
+    <div class="table-wrap"><table>
+      <tr><th>기간</th><th>광고비</th><th>매출</th><th>ROAS</th><th>CPA</th><th>CTR</th><th>CVR</th></tr>
+      {% for t in trend %}<tr><td>{{ t.period }}</td><td>{{ fv(t.ad_spend,'money') }}</td><td>{{ fv(t.revenue,'money') }}</td><td>{{ fv(t.roas,'pct') }}</td><td>{{ fv(t.cpa,'money2') }}</td><td>{{ fv(t.ctr,'pct2') }}</td><td>{{ fv(t.cvr,'pct2') }}</td></tr>{% endfor %}
+    </table></div>
+</section>
+{% endif %}
+
+{% if campaigns %}
+{% set cv = campaigns_view if campaigns_view is defined and campaigns_view else {'rows': campaigns, 'hidden_count': 0} %}
+{% set has_chg = cv.rows | selectattr('roas_chg_pct', 'number') | list | length > 0 or cv.rows | selectattr('cpa_chg_pct', 'number') | list | length > 0 %}
+<section>
+  <h2>캠페인별 성과 <span class="sub">({{ meta.period_label }}{% if revenue_scope %} · 매출 대상 캠페인 기준{% endif %})</span></h2>
+  {% if cv.hidden_count %}<p class="note" style="margin-top:-6px">{{ cv.rule }}{% if not has_chg %} · 직전 기간과 이어지는 캠페인이 없어 증감은 생략{% endif %}</p>{% endif %}
+  <div class="table-wrap"><table>
+    <tr><th>캠페인</th><th>광고비</th><th>비중</th><th>매출</th><th>ROAS</th>{% if has_chg %}<th>ROAS 증감</th>{% endif %}<th>CPA</th>{% if has_chg %}<th>CPA 증감</th>{% endif %}<th>CTR</th><th>CVR</th><th>분류</th></tr>
+    {% for c in cv.rows %}
+    <tr>
+      <td>{{ c.campaign_name }}</td><td>{{ fv(c.ad_spend,'money') }}</td><td>{{ fv(c.spend_share_pct,'pct') }}</td>
+      <td>{{ fv(c.revenue,'money') }}</td><td>{{ fv(c.roas,'pct') }}</td>
+      {% if has_chg %}<td>{% if c.roas_chg_pct is number %}<span class="delta {{ tone(c.roas_chg_pct, true) }}">{{ arrow(c.roas_chg_pct) }} {{ fc(c.roas_chg_pct) }}</span>{% else %}-{% endif %}</td>{% endif %}
+      <td>{{ fv(c.cpa,'money2') }}</td>
+      {% if has_chg %}<td>{% if c.cpa_chg_pct is number %}<span class="delta {{ tone(c.cpa_chg_pct, false) }}">{{ arrow(c.cpa_chg_pct) }} {{ fc(c.cpa_chg_pct) }}</span>{% else %}-{% endif %}</td>{% endif %}
+      <td>{{ fv(c.ctr,'pct2') }}</td><td>{{ fv(c.cvr,'pct2') }}</td>
+      <td>{% set s = seg_map.get(c.campaign_name) %}{% if s %}<span class="tag {{ seg_cls(s) }}">{{ s }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    {% if cv.hidden_count %}
+    <tr class="muted-row"><td>외 {{ cv.hidden_count }}개 캠페인</td><td>{{ fv(cv.hidden_spend,'money') }}</td><td>{{ fv(cv.hidden_spend_share_pct,'pct') }}</td>
+      <td>{{ fv(cv.hidden_revenue,'money') }}</td><td>{{ fv(cv.hidden_roas,'pct') }}</td>{% if has_chg %}<td></td>{% endif %}<td></td>{% if has_chg %}<td></td>{% endif %}<td></td><td></td><td></td></tr>
+    {% endif %}
+  </table></div>
+</section>
+{% endif %}
+
+{% if platforms %}
+<section>
+  <h2>플랫폼·채널별 성과{% if revenue_scope %} <span class="sub">(매출 대상 캠페인 기준)</span>{% endif %}</h2>
+  <div class="table-wrap"><table>
+    <tr><th>플랫폼</th><th>광고비</th><th>비중</th><th>매출</th><th>ROAS</th><th>ROAS 증감</th><th>CPA</th><th>CTR</th><th>CVR</th><th>분류</th></tr>
+    {% for c in platforms %}
+    <tr><td>{{ c.platform }}</td><td>{{ fv(c.ad_spend,'money') }}</td><td>{{ fv(c.spend_share_pct,'pct') }}</td><td>{{ fv(c.revenue,'money') }}</td>
+      <td>{{ fv(c.roas,'pct') }}</td>
+      <td>{% if c.roas_chg_pct is number %}<span class="delta {{ tone(c.roas_chg_pct, true) }}">{{ arrow(c.roas_chg_pct) }} {{ fc(c.roas_chg_pct) }}</span>{% else %}-{% endif %}</td>
+      <td>{{ fv(c.cpa,'money2') }}</td><td>{{ fv(c.ctr,'pct2') }}</td><td>{{ fv(c.cvr,'pct2') }}</td>
+      <td>{% set s = seg_map.get(c.platform) %}{% if s %}<span class="tag {{ seg_cls(s) }}">{{ s }}</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+{% endif %}
+
+{% for d in dimensions %}
+<section>
+  <h2>{{ d.dimension }}별 성과 <span class="sub">({{ meta.period_label }} · {{ d.basis }})</span></h2>
+  <p class="note" style="margin-top:-6px">{{ d.why }}</p>
+  <div class="table-wrap"><table>
+    <tr><th>{{ d.dimension }}</th><th>광고비</th><th>비중</th><th>매출</th><th>ROAS</th><th>ROAS 증감</th><th>CPA</th><th>비고</th></tr>
+    {% for r in d.rows %}
+    <tr{% if r.revenue_target is false %} class="muted-row"{% endif %}><td>{{ r.value }}</td><td>{{ fv(r.ad_spend,'money') }}</td><td>{{ fv(r.spend_share_pct,'pct') }}</td>
+      <td>{{ fv(r.revenue,'money') }}</td><td>{{ fv(r.roas,'pct') }}</td>
+      <td>{% if r.roas_chg_pct is number %}<span class="delta {{ tone(r.roas_chg_pct, true) }}">{{ arrow(r.roas_chg_pct) }} {{ fc(r.roas_chg_pct) }}</span>{% else %}-{% endif %}</td>
+      <td>{{ fv(r.cpa,'money2') }}</td><td>{% if r.revenue_target is false %}매출 대상 아님{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+{% endfor %}
+
+{% set cr = creatives if creatives is defined and creatives else {} %}
+{% if cr.available %}
+<section>
+  <h2>소재별 성과 <span class="sub">({{ meta.period_label }} · 소재 {{ cr.count_total }}개)</span></h2>
+  <p class="note" style="margin-top:-6px">광고비 상위 {{ cr.rows|length }}개{% if cr.hidden_count %} (외 {{ cr.hidden_count }}개){% endif %} · {{ cr.rule }}</p>
+  <div class="table-wrap"><table>
+    <tr><th>소재</th>{% if cr.rows[0].main_platform is defined %}<th>매체</th>{% endif %}<th>광고비</th><th>비중</th><th>CTR</th><th>CTR 증감</th><th>CPC</th><th>CPA</th><th>ROAS</th></tr>
+    {% for c in cr.rows %}
+    <tr><td style="text-align:left">{{ c.ad_name }}</td>{% if cr.rows[0].main_platform is defined %}<td>{{ c.main_platform or '-' }}</td>{% endif %}
+      <td>{{ fv(c.ad_spend,'money') }}</td><td>{{ fv(c.spend_share_pct,'pct') }}</td><td>{{ fv(c.ctr,'pct2') }}</td>
+      <td>{% if c.ctr_chg_pct is number %}<span class="delta {{ tone(c.ctr_chg_pct, true) }}">{{ arrow(c.ctr_chg_pct) }} {{ fc(c.ctr_chg_pct) }}</span>{% else %}-{% endif %}</td>
+      <td>{{ fv(c.cpc,'money2') }}</td><td>{{ fv(c.cpa,'money2') }}</td><td>{{ fv(c.roas,'pct') }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% set names = {'ctr': ('CTR', 'pct2'), 'cpa': ('CPA', 'money2'), 'roas': ('ROAS', 'pct')} %}
+  <div class="cols2" style="margin-top:14px">
+  {% for m, v in cr.rank.items() %}
+    <div><strong>{{ names[m][0] }} 순위</strong>
+      <ul class="plain">{% for x in v.best %}<li>상위 {{ loop.index }}. {{ x.ad_name }} — {{ fv(x[m], names[m][1]) }}</li>{% endfor %}
+      {% for x in v.worst %}<li style="color:var(--bad-ink)">하위 {{ loop.index }}. {{ x.ad_name }} — {{ fv(x[m], names[m][1]) }}</li>{% endfor %}</ul></div>
+  {% endfor %}
+  </div>
+  {% if cr.fatigue %}<div class="callout" style="background:var(--warn-bg);color:var(--text-primary);margin-top:14px">
+    <div><strong>소재 피로 의심</strong> ({{ cr.fatigue_rule }})</div>
+    {% for f in cr.fatigue[:5] %}<div>· {{ f.ad_name }}: CTR {{ fv(f.ctr,'pct2') }} ({{ fc(f.ctr_chg_pct) }})</div>{% endfor %}
+    {% if cr.fatigue|length > 5 %}<div>외 {{ cr.fatigue|length - 5 }}개</div>{% endif %}</div>{% endif %}
+</section>
+{% endif %}
+
+<section>
+  <h2>이상 징후</h2>
+  {% if anomalies['items'] %}
+  <div class="table-wrap"><table>
+    <tr><th>유형</th><th style="text-align:left">대상</th><th>심각도</th><th>이번 기간</th><th>직전 기간</th><th>변화</th><th style="text-align:left">진단</th></tr>
+    {% for a in anomalies['items'] %}
+    <tr>
+      <td>{{ a.label }}{% if a.trigger %}<div class="note" style="margin:0">{{ a.trigger }}</div>{% endif %}</td><td style="text-align:left">{{ a.campaign }}</td>
+      <td><span class="tag {{ a.severity }}">{{ '높음' if a.severity == 'high' else '보통' }}</span></td>
+      {% if a.type == 'budget_overrun' %}
+        <td>{{ fv(a.spend_current,'money') }}</td><td>예산 {{ fv(a.budget,'money') }}</td><td>+{{ a.overrun_pct }}%</td><td class="text">{{ a.basis }}</td>
+      {% else %}
+        <td>{{ fv(a.current, 'pct' if a.type == 'roas_drop' else 'money2') }}</td>
+        <td>{{ fv(a.previous, 'pct' if a.type == 'roas_drop' else 'money2') }}</td>
+        <td><span class="delta bad">{{ arrow(a.change_pct) }} {{ fc(a.change_pct) }}</span></td>
+        <td class="text">{% if a.diagnosis %}{{ a.diagnosis.explanation or ('주 요인: ' ~ a.diagnosis.main_driver) }}
+          <div class="note">{% for k, v in a.diagnosis.factor_change_pct.items() %}{{ k }} {{ fc(v) }}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% else %}-{% endif %}</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="empty">임계값(ROAS -{{ anomalies.thresholds.roas_drop_pct|default(30) }}%, CPA +{{ anomalies.thresholds.cpa_spike_pct|default(30) }}%)을 넘는 이상 징후가 없습니다.</p>{% endif %}
+  {% for s in anomalies.skipped %}<p class="note">· {{ s }}</p>{% endfor %}
+</section>
+
+<section>
+  <h2>예산 재배분안</h2>
+  {% if optimization.ok %}
+  <p class="sub" style="margin-top:-8px">{{ optimization.mode }} · 기준 데이터 {{ optimization.scope }}</p>
+  <div class="kpis" style="margin-bottom:14px">
+    {% set out_key = 'revenue' if optimization.basis == 'roas' else 'conversions' %}
+    <div class="kpi"><div class="label">현재 {{ '매출' if out_key == 'revenue' else '전환' }}</div><div class="value">{{ fv(optimization.totals.before[out_key], 'money' if out_key == 'revenue' else 'count') }}</div></div>
+    <div class="kpi"><div class="label">예상 (선형 가정)</div><div class="value">{{ fv(optimization.totals.after_linear[out_key], 'money' if out_key == 'revenue' else 'count') }}</div>
+      <div class="prev"><span class="delta {{ tone(optimization.totals[out_key ~ '_change_pct_linear'], true) }}">{{ fc(optimization.totals[out_key ~ '_change_pct_linear']) }}</span></div></div>
+    <div class="kpi"><div class="label">예상 (보수적)</div><div class="value">{{ fv(optimization.totals.after_conservative[out_key], 'money' if out_key == 'revenue' else 'count') }}</div>
+      <div class="prev"><span class="delta {{ tone(optimization.totals[out_key ~ '_change_pct_conservative'], true) }}">{{ fc(optimization.totals[out_key ~ '_change_pct_conservative']) }}</span></div></div>
+    {% if optimization.basis == 'roas' %}
+    <div class="kpi"><div class="label">ROAS 변화 (선형)</div><div class="value">{{ fv(optimization.totals.after_linear.roas_pct,'pct') }}</div><div class="prev">현재 {{ fv(optimization.totals.before.roas_pct,'pct') }}</div></div>
+    {% endif %}
+  </div>
+  <div class="table-wrap" style="margin-top:12px"><table>
+    <tr><th>{{ optimization.unit_label or "캠페인" }}</th><th>조치</th><th>현재 광고비</th><th>제안 광고비</th><th>변화</th>{% if optimization.basis == 'roas' %}<th>ROAS</th>{% else %}<th>CPA</th>{% endif %}<th>예상(선형)</th><th>예상(보수적)</th></tr>
+    {% for r in optimization.campaigns %}
+    <tr><td>{{ r.campaign }}</td><td>{{ r.action }}</td><td>{{ fv(r.current_spend,'money') }}</td><td>{{ fv(r.proposed_spend,'money') }}</td>
+      <td><span class="delta {{ 'neutral' if r.action == '유지' else ('good' if r.change > 0 else 'bad') }}">{{ fc(r.change_pct) }}</span></td>
+      <td>{% if optimization.basis == 'roas' %}{{ fv(r.roas_pct,'pct') }}{% else %}{{ fv(r.cpa,'money2') }}{% endif %}</td>
+      <td>{{ fv(r['expected_' ~ out_key ~ '_linear'], 'money' if out_key == 'revenue' else 'count') }}</td>
+      <td>{{ fv(r['expected_' ~ out_key ~ '_conservative'], 'money' if out_key == 'revenue' else 'count') }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% if optimization.warnings %}<div class="callout" style="background:var(--warn-bg);color:var(--text-primary)">
+    {% for w in optimization.warnings %}<div>⚠ {{ w }}</div>{% endfor %}</div>{% endif %}
+  <div class="callout">
+    {% for a in optimization.assumptions %}<div>· {{ a }}</div>{% endfor %}
+    <div style="margin-top:6px"><strong>{{ optimization.disclaimer }}</strong></div>
+  </div>
+  {% else %}<p class="empty">{{ optimization.reason }}</p>{% endif %}
+</section>
+
+<section>
+  <h2>이번 주 한 일 · 다음 주 액션 플랜</h2>
+  <div class="cols2">
+    <div><strong>이번 {{ '주' if meta.kind == 'weekly' else '기간' }} 한 일</strong> <span class="note">(담당자 입력)</span>
+      {% if work_log %}<ul class="plain">{% for w in work_log %}<li>{{ w }}</li>{% endfor %}</ul>
+      {% else %}<p class="empty">입력된 내용이 없습니다.</p>{% endif %}</div>
+    <div><strong>다음 {{ '주' if meta.kind == 'weekly' else '기간' }} 액션 플랜</strong> <span class="note">(분석 결과 기반 제안)</span>
+      {% if action_plan %}<div class="table-wrap"><table style="margin-top:6px">
+        <tr><th>우선</th><th>영역</th><th style="text-align:left">할 일</th></tr>
+        {% for a in action_plan %}<tr><td><span class="tag {{ {'높음':'high','중간':'medium'}.get(a.priority, 'seg-mid') }}">{{ a.priority }}</span></td><td>{{ a.area }}</td>
+          <td class="text">{{ a.action }}<div class="note" style="margin:0">{{ a.reason }}</div></td></tr>{% endfor %}
+      </table></div>{% else %}<p class="empty">특별히 조치할 항목이 없습니다.</p>{% endif %}</div>
+  </div>
+</section>
+
+<section class="narrative">
+  <h2>AI 분석 및 개선 전략</h2>
+  {% if narrative_html %}{{ narrative_html|safe }}{% else %}<p class="empty">분석 문단이 아직 작성되지 않았습니다.</p>{% endif %}
+</section>
+
+{% if unavailable_metrics %}
+<section>
+  <h2>계산하지 않은 지표</h2>
+  {% for k, v in unavailable_metrics.items() %}<p class="note">· {{ k|upper }}: {{ v }}</p>{% endfor %}
+  <p class="note">원본 데이터에 없는 값은 추정하거나 만들지 않았습니다.</p>
+</section>
+{% endif %}
+
+<footer>광고 리포트 자동화 · 원본 {{ meta.source_file }} · 수치는 Python(pandas)으로 계산하고 분석 문단은 Claude가 작성했습니다.{% if verification %}<br>{{ verification.summary }} (분석 문단의 숫자를 리포트 데이터와 자동 대조){% endif %}</footer>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  try { var saved = localStorage.getItem('ad-report-theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  btn.addEventListener('click', function () {
+    var dark = getComputedStyle(root).colorScheme.indexOf('dark') >= 0;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('ad-report-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

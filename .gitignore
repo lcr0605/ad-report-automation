@@ -1,0 +1,25 @@
+# 로컬 환경
+.venv/
+.venv-mcp/
+__pycache__/
+.pytest_cache/
+node_modules/
+.DS_Store
+
+# 로그인 정보 — 절대 커밋하지 않는다
+.secrets/
+*.token
+*credentials*.json
+token.json
+service_account.json
+
+# 광고 데이터·결과물 (작업 폴더로 쓸 때)
+data/
+db/
+output/
+mappings/
+
+# 개인 로컬 설정
+.mcp.json
+.claude/
+portfolio/

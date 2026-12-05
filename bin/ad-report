@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# 광고 리포트 자동화 실행기.
+#   플러그인으로 설치하면 이 파일이 Bash PATH에 올라가 `ad-report ...`로 실행된다.
+#   저장소를 받아 쓰는 경우에는 `bin/ad-report ...`로 실행한다.
+#
+# 코드 위치(플러그인 폴더)와 작업 폴더를 분리한다.
+#   - 코드: 이 스크립트가 있는 저장소/플러그인 루트
+#   - 작업 폴더(데이터·DB·결과물·로그인 파일): $ADREPORT_HOME, 없으면 현재 폴더
+#   - 가상환경: $ADREPORT_STATE (기본 ~/.ad-report) — 플러그인 업데이트와 무관하게 유지
+#
+# 하위 명령:
+#   ad-report init                 작업 폴더와 가상환경 준비 (처음 한 번)
+#   ad-report google-login         Google 로그인 창 열기 (Sheets MCP용 토큰 저장)
+#   ad-report sheets-bulk-write    원본 데이터 탭을 Sheets API로 일괄 기록
+#   ad-report discord-send         HTML 리포트 등 파일을 디스코드 채널에 첨부
+#   ad-report mcp <이름>           MCP 서버 실행 (플러그인 설정에서 호출)
+#   ad-report <그 밖의 명령>        분석 CLI (doctor, map, ingest, report, html, verify ...)
+set -euo pipefail
+
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(dirname "$SELF_DIR")"
+STATE="${ADREPORT_STATE:-$HOME/.ad-report}"
+export ADREPORT_HOME="${ADREPORT_HOME:-${CLAUDE_PROJECT_DIR:-$PWD}}"
+
+die() { echo "{\"ok\": false, \"reason\": \"$*\"}" >&2; exit 1; }
+
+find_python() {
+  # pandas 휠이 있는 3.10~3.13, 그리고 표준 라이브러리(pyexpat)가 정상인 인터프리터
+  for c in ${ADREPORT_PYTHON:-} python3.12 python3.11 python3.13 python3.10 python3; do
+    command -v "$c" >/dev/null 2>&1 || continue
+    if "$c" -c 'import sys, pyexpat, venv; sys.exit(0 if (3,10) <= sys.version_info[:2] <= (3,13) else 1)' 2>/dev/null; then
+      echo "$c"; return 0
+    fi
+  done
+  return 1
+}
+
+ensure_venv() {   # ensure_venv <이름> <requirements 파일>
+  local venv="$STATE/$1" req="$2" want have py
+  want="$(cksum < "$req" | cut -d' ' -f1)"
+  have="$(cat "$venv/.req-sum" 2>/dev/null || true)"
+  if [ ! -x "$venv/bin/python" ] || [ "$want" != "$have" ]; then
+    py="$(find_python)" || die "Python 3.10~3.13이 필요합니다. 설치 후 다시 실행하거나 ADREPORT_PYTHON으로 지정하세요."
+    echo "[ad-report] $1 가상환경 준비 중 ($py)..." >&2
+    [ -x "$venv/bin/python" ] || "$py" -m venv "$venv"
+    "$venv/bin/pip" install -q --disable-pip-version-check -r "$req" >&2
+    echo "$want" > "$venv/.req-sum"
+  fi
+}
+
+run_app() {      # 분석 CLI
+  ensure_venv venv "$ROOT/requirements.txt"
+  cd "$ADREPORT_HOME"
+  PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$STATE/venv/bin/python" -m adreport "$@"
+}
+
+run_mcp_python() {   # Google API를 쓰는 스크립트 (MCP 가상환경)
+  ensure_venv venv-mcp "$ROOT/requirements-mcp.txt"
+  cd "$ADREPORT_HOME"
+  PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$STATE/venv-mcp/bin/python" "$@"
+}
+
+cmd="${1:-}"
+case "$cmd" in
+  init)
+    shift
+    ensure_venv venv "$ROOT/requirements.txt"
+    ensure_venv venv-mcp "$ROOT/requirements-mcp.txt"
+    run_app init "$@"
+    ;;
+  google-login)       shift; run_mcp_python "$ROOT/scripts/google_login.py" "$@" ;;
+  sheets-bulk-write)  shift; run_mcp_python "$ROOT/scripts/sheets_bulk_write.py" "$@" ;;
+  discord-send)
+    shift
+    ensure_venv venv "$ROOT/requirements.txt"
+    cd "$ADREPORT_HOME"
+    PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$STATE/venv/bin/python" "$ROOT/scripts/discord_send_file.py" "$@"
+    ;;
+  mcp)
+    shift
+    exec "$ROOT/scripts/mcp_server.sh" "$@"
+    ;;
+  *)
+    run_app "$@"
+    ;;
+esac

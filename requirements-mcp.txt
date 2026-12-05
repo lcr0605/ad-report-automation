@@ -1,0 +1,7 @@
+# MCP 서버와 Google API 스크립트 (ad-report venv-mcp 가상환경)
+# mcp-google-sheets가 FastMCP v1 API를 쓰므로 mcp<2로 고정
+mcp>=1.20,<2
+mcp-google-sheets==0.6.3
+mcp-server-sqlite==2025.4.25
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2

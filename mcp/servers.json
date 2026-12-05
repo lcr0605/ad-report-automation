@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/ad-report",
+      "args": ["mcp", "filesystem"],
+      "env": { "ADREPORT_HOME": "${CLAUDE_PROJECT_DIR}" }
+    },
+    "sqlite": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/ad-report",
+      "args": ["mcp", "sqlite"],
+      "env": { "ADREPORT_HOME": "${CLAUDE_PROJECT_DIR}" }
+    },
+    "google-sheets": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/ad-report",
+      "args": ["mcp", "google-sheets"],
+      "env": { "ADREPORT_HOME": "${CLAUDE_PROJECT_DIR}" }
+    },
+    "discord": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/ad-report",
+      "args": ["mcp", "discord"],
+      "env": { "ADREPORT_HOME": "${CLAUDE_PROJECT_DIR}" }
+    }
+  }
+}

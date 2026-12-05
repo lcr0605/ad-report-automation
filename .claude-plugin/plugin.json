@@ -1,0 +1,11 @@
+{
+  "name": "ad-report-automation",
+  "version": "0.2.0",
+  "description": "광고 성과 CSV를 자동 매핑·검증·분석하고, 수치가 검증된 주간·월간 리포트(HTML, Google Sheets)를 만드는 Claude Code 플러그인",
+  "author": { "name": "lcr0605", "url": "https://github.com/lcr0605" },
+  "homepage": "https://github.com/lcr0605/ad-report-automation",
+  "repository": "https://github.com/lcr0605/ad-report-automation",
+  "license": "MIT",
+  "keywords": ["marketing", "advertising", "roas", "report", "google-sheets", "analytics"],
+  "mcpServers": "./mcp/servers.json"
+}

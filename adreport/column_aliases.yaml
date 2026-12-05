@@ -1,0 +1,152 @@
+# 원본 컬럼명 -> 표준 컬럼 별칭 사전
+# 비교 시 소문자화, 괄호 안 단위 제거, 공백/특수문자 -> '_' 로 정규화한 뒤 매칭한다.
+# 새 광고 플랫폼 형식을 지원하려면 여기에 별칭을 추가하면 된다.
+
+date:
+  - date
+  - day
+  - reporting_starts
+  - reporting_start
+  - report_date
+  - stat_date
+  - segments_date
+  - 날짜
+  - 일자
+  - 일
+  - 기간
+  - 보고_시작
+
+campaign_name:
+  - campaign
+  - campaign_name
+  - campaign_title
+  - campaigns
+  - 캠페인
+  - 캠페인명
+  - 캠페인_이름
+
+platform:
+  - platform
+  - channel
+  - source
+  - network
+  - media
+  - publisher_platform
+  - ad_network
+  - advertising_channel
+  - campaign_type
+  - 매체
+  - 채널
+  - 플랫폼
+  - 광고_매체
+
+ad_group:
+  - ad_group
+  - adgroup
+  - ad_group_name
+  - ad_set
+  - adset
+  - ad_set_name
+  - adset_name
+  - 광고그룹
+  - 광고_그룹
+  - 광고세트
+  - 광고_세트
+
+ad_name:
+  - ad_name
+  - ad_title
+  - creative
+  - creative_name
+  - creative_title
+  - 소재
+  - 소재명
+  - 소재_이름
+  - 광고명
+  - 광고_이름
+  - 광고_소재
+
+impressions:
+  - impressions
+  - impression
+  - impr
+  - imps
+  - views
+  - 노출
+  - 노출수
+
+clicks:
+  - clicks
+  - click
+  - link_clicks
+  - clicks_all
+  - outbound_clicks
+  - 클릭
+  - 클릭수
+  - 링크_클릭
+
+ad_spend:
+  - spend
+  - cost
+  - ad_cost
+  - ad_spend
+  - amount_spent
+  - spent
+  - total_spend
+  - media_cost
+  - 광고비
+  - 비용
+  - 지출
+  - 지출_금액
+  - 총비용
+  - 광고_비용
+  - 소진액
+
+conversions:
+  - conversions
+  - conversion
+  - conv
+  - purchases
+  - purchase
+  - results
+  - orders
+  - all_conv
+  - leads
+  - 전환
+  - 전환수
+  - 구매
+  - 구매수
+  - 주문수
+
+revenue:
+  - revenue
+  - sales
+  - conv_value
+  - conversion_value
+  - conversions_value
+  - purchase_value
+  - purchases_conversion_value
+  - total_conversion_value
+  - gmv
+  - income
+  - 매출
+  - 매출액
+  - 전환_가치
+  - 구매액
+  - 전환매출
+  - 전환값
+  - 구매_전환값
+  - 구매_전환_값
+  - 전환_매출
+  - 구매_금액
+  - purchase_conversion_value
+  - website_purchases_conversion_value
+
+budget:
+  - budget
+  - daily_budget
+  - campaign_budget
+  - budget_amount
+  - 예산
+  - 일예산
+  - 캠페인_예산

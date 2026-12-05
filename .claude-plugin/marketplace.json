@@ -1,0 +1,12 @@
+{
+  "name": "ad-report-automation",
+  "description": "광고 성과 분석·리포트 자동화 플러그인",
+  "owner": { "name": "lcr0605", "url": "https://github.com/lcr0605" },
+  "plugins": [
+    {
+      "name": "ad-report-automation",
+      "source": "./",
+      "description": "광고 CSV → 자동 매핑·검증 → ROAS/CPA 분석·이상 징후·예산 재배분 → 수치 검증된 HTML·Google Sheets 리포트"
+    }
+  ]
+}
